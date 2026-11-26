@@ -244,12 +244,10 @@ final class IpcCoreTransport implements DesktopCoreTransport {
     if (_state == DesktopTransportState.closed) {
       throw StateError('IPC transport is closed');
     }
-    final binding = _state == DesktopTransportState.starting ? _opening : null;
     _bindAttempt++;
     _disconnect(StateError('IPC transport was reset'));
     _state = DesktopTransportState.idle;
     _failure = null;
-    await binding?.then((_) {}, onError: (Object _) {});
     await _dropServer();
   }
 

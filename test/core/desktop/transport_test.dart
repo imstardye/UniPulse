@@ -424,14 +424,51 @@ void main() {
       await binding.future;
 
       final reset = slowTransport.reset();
-      bound.complete(server);
       await reset;
+      expect(slowTransport.state, DesktopTransportState.idle);
+      bound.complete(server);
 
       await rejected;
       expect(server.closeCount, 1);
       expect(slowTransport.state, DesktopTransportState.idle);
       await slowTransport.close();
     });
+
+    test(
+      'reset lets a new bind start while an earlier bind is pending',
+      () async {
+        final binding = Completer<void>();
+        final staleBound = Completer<IpcServer>();
+        final staleServer = _FakeIpcServer();
+        final nextServer = _FakeIpcServer();
+        var attempts = 0;
+        final retryingTransport = IpcCoreTransport(
+          address: 'test-address',
+          bind: (_) {
+            attempts++;
+            if (attempts == 1) {
+              binding.complete();
+              return staleBound.future;
+            }
+            return Future.value(nextServer);
+          },
+        );
+        final firstOpen = retryingTransport.open();
+        final rejected = expectLater(firstOpen, throwsStateError);
+        await binding.future;
+
+        await retryingTransport.reset();
+        await retryingTransport.open();
+        expect(retryingTransport.state, DesktopTransportState.ready);
+        expect(attempts, 2);
+
+        staleBound.complete(staleServer);
+        await rejected;
+        expect(staleServer.closeCount, 1);
+        expect(retryingTransport.state, DesktopTransportState.ready);
+        await retryingTransport.close();
+      },
+    );
 
     test('reset is refused once the transport is closed', () async {
       await transport.close();

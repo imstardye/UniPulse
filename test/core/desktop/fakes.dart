@@ -55,16 +55,26 @@ final class FakeDesktopCoreTransport implements DesktopCoreTransport {
   @override
   Stream<Uint8List> get frames => _frameController.stream;
 
+  bool hangOpen = false;
+  Future<void>? _opening;
+
   @override
-  Future<void> open() async {
+  Future<void> open() {
     if (state == DesktopTransportState.closed) {
-      throw StateError('IPC transport is closed');
+      return Future.error(StateError('IPC transport is closed'));
     }
     if (state == DesktopTransportState.ready ||
         state == DesktopTransportState.connected) {
-      return;
+      return Future.value();
+    }
+    if (state == DesktopTransportState.starting && _opening != null) {
+      return _opening!;
     }
     state = DesktopTransportState.starting;
+    return _opening = hangOpen ? Completer<void>().future : _awaitReady();
+  }
+
+  Future<void> _awaitReady() async {
     final event = await events.firstWhere(
       (event) => event is TransportReady || event is TransportFailed,
     );
@@ -76,6 +86,7 @@ final class FakeDesktopCoreTransport implements DesktopCoreTransport {
   @override
   Future<void> reset() async {
     resetCount++;
+    _opening = null;
     final connection = _connection;
     _connection = null;
     _failure = null;
