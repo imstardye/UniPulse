@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:uni_pulse/common/app_localizations.dart';
 import 'package:uni_pulse/core/desktop/model.dart';
 import 'package:uni_pulse/core/lib.dart';
@@ -20,22 +22,31 @@ class _FakeService implements Service {
 
   String initError = '';
   String syncError = '';
+  Exception? syncException;
   bool shutdownResult = true;
   bool startResult = true;
   bool stopResult = true;
   CoreMethodResponse? Function(CoreMethodCall call)? onInvokeMethod;
 
   final invokedCalls = <CoreMethodCall>[];
+  Completer<void>? initGate;
+  Completer<void>? initStarted;
 
   @override
   Future<String> init() async {
     calls.add('init');
+    initStarted?.complete();
+    await initGate?.future;
     return initError;
   }
 
   @override
   Future<String> syncState(SharedState state) async {
     calls.add('syncState');
+    final exception = syncException;
+    if (exception != null) {
+      throw exception;
+    }
     return syncError;
   }
 
@@ -139,6 +150,24 @@ void main() {
       expect(retry.outcome, CoreLifecycleOutcome.applied);
     });
 
+    test('a stop waits for a start that is still initializing', () async {
+      final initStarted = Completer<void>();
+      final initGate = Completer<void>();
+      service
+        ..initStarted = initStarted
+        ..initGate = initGate;
+
+      final start = lib.start();
+      await initStarted.future;
+      final stop = lib.stop();
+      initGate.complete();
+
+      final results = await Future.wait([start, stop]);
+      expect(results[0].outcome, CoreLifecycleOutcome.superseded);
+      expect(results[1].outcome, CoreLifecycleOutcome.coalesced);
+      expect(service.calls, ['init', 'shutdown']);
+    });
+
     test('a sync error shuts the service down and reopens the gate', () async {
       service.syncError = 'sync boom';
 
@@ -152,6 +181,21 @@ void main() {
 
       service.syncError = '';
       service.calls.clear();
+      final retry = await lib.start();
+
+      expect(retry.outcome, CoreLifecycleOutcome.applied);
+      expect(service.calls, ['init', 'syncState']);
+    });
+
+    test('a sync exception shuts down and allows a later start', () async {
+      service.syncException = Exception('platform channel failed');
+
+      await expectLater(lib.start(), throwsA(isA<Exception>()));
+      expect(service.calls, ['init', 'syncState', 'shutdown']);
+
+      service
+        ..syncException = null
+        ..calls.clear();
       final retry = await lib.start();
 
       expect(retry.outcome, CoreLifecycleOutcome.applied);
