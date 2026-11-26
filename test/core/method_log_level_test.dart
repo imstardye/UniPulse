@@ -65,4 +65,31 @@ void main() {
       );
     });
   });
+
+  group('isUnansweredCoreError', () {
+    test('is true when the transport drops a call before an answer', () {
+      for (final code in ['transport_disconnected', 'transport_error']) {
+        expect(
+          isUnansweredCoreError(CoreMethodException(code: code, message: '')),
+          isTrue,
+          reason: code,
+        );
+      }
+      expect(
+        isUnansweredCoreError(
+          const CoreMethodException(code: 'no_response', message: ''),
+        ),
+        isTrue,
+      );
+    });
+
+    test('is false when the Core answered with an error', () {
+      expect(
+        isUnansweredCoreError(
+          const CoreMethodException(code: 'core_error', message: ''),
+        ),
+        isFalse,
+      );
+    });
+  });
 }
