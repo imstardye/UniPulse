@@ -2,6 +2,39 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.9",
+      "tag": "v0.9.9",
+      "date": "2026-11-27",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "452472a",
+              "scope": "probes",
+              "text": "Service checks retry after route changes even when the exit stays the same"
+            },
+            {
+              "id": "a51f459",
+              "scope": "android",
+              "text": "Stopping Android while Core starts no longer leaves it running"
+            },
+            {
+              "id": "36fe104",
+              "scope": "desktop",
+              "text": "Desktop Core can restart after a hung bind or a restart during launch"
+            },
+            {
+              "id": "b682b3a",
+              "scope": "core",
+              "text": "A Core call dropped by the transport is treated as unanswered"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.8",
       "tag": "v0.9.8",
       "date": "2026-11-25",

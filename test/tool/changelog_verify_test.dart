@@ -162,6 +162,31 @@ void main() {
     expect(problems.single, contains('fix:$hidden'));
   });
 
+  test(
+    'an untagged earlier section keeps its commits out of the pending one',
+    () {
+      run(['tag', '--delete', 'v1.1.0']);
+      final next = commit('feat(d): add a second panel');
+      final previous = curated(merges: [fix, refactor], omit: [hidden]);
+      final pending = ChangelogVersion(
+        version: '1.2.0',
+        tag: 'v1.2.0',
+        date: '2026-01-03',
+        groups: [
+          ChangelogGroup(
+            type: ChangelogType.feat,
+            entries: [
+              ChangelogEntry(id: next, scope: 'd', text: 'A second panel'),
+            ],
+          ),
+        ],
+      );
+      final changelog = Changelog(versions: [pending, previous]);
+
+      expect(check(changelog).problems, isEmpty);
+    },
+  );
+
   for (final tagged in [false, true]) {
     group('without a boundary tag, release tagged: $tagged', () {
       setUp(() {

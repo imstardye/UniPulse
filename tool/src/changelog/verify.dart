@@ -45,6 +45,12 @@ ChangelogCheck checkChangelog({
   final expectedByTag = <String, ChangelogVersion>{
     for (final version in expected.changelog.versions) version.tag: version,
   };
+  final commitsInUnverifiedSections = <String>{
+    for (final version in changelog.versions)
+      if (version.tag != pending?.tag &&
+          !expectedByTag.containsKey(version.tag))
+        ..._referenced(version),
+  };
 
   final skipped = <String>[];
   for (final version in changelog.versions) {
@@ -60,7 +66,10 @@ ChangelogCheck checkChangelog({
       continue;
     }
 
-    final covered = _covered(version);
+    final covered = <String>{
+      ..._covered(version),
+      if (version.tag == pending?.tag) ...commitsInUnverifiedSections,
+    };
     final missing = [
       for (final group in reference.groups)
         for (final entry in group.entries)

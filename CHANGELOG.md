@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.9 (2026-11-27)
+
+**Bug Fixes**
+
+- **probes** Service checks retry after route changes even when the exit stays the same (452472a)
+- **android** Stopping Android while Core starts no longer leaves it running (a51f459)
+- **desktop** Desktop Core can restart after a hung bind or a restart during launch (36fe104)
+- **core** A Core call dropped by the transport is treated as unanswered (b682b3a)
+
 ## v0.9.8 (2026-11-25)
 
 **Bug Fixes**
