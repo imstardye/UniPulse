@@ -14,6 +14,7 @@ class Window implements WindowPort {
   static Window? _instance;
   bool _supportsPosition = false;
   WindowEffect? _blurEffect;
+  final _shown = ValueNotifier(false);
   late final WindowVisibilityController _visibility =
       WindowVisibilityController(
         showWindow: _showWindow,
@@ -194,6 +195,8 @@ class Window implements WindowPort {
     }
   }
 
+  ValueListenable<bool> get shown => _shown;
+
   @override
   Future<void> show() => _visibility.show();
 
@@ -204,12 +207,21 @@ class Window implements WindowPort {
   Future<void> toggle() => _visibility.toggle();
 
   Future<void> _showWindow() async {
-    await desktopWindow.show();
+    await _turn(true, desktopWindow.show);
     await desktopWindow.focus();
   }
 
-  Future<void> _hideWindow() async {
-    await desktopWindow.hide();
+  Future<void> _hideWindow() => _turn(false, desktopWindow.hide);
+
+  Future<void> _turn(bool shown, Future<void> Function() platform) async {
+    final was = _shown.value;
+    _shown.value = shown;
+    try {
+      await platform();
+    } catch (_) {
+      _shown.value = was;
+      rethrow;
+    }
   }
 
   Future<bool> _isWindowVisible() async {
