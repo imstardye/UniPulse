@@ -216,11 +216,12 @@ void main() {
   testWidgets('a timeout is shown as a status and asked again behind it', (
     tester,
   ) async {
+    var status = 'timeout';
     when(() => core.serviceCheck(any())).thenAnswer((invocation) async {
       final params =
           invocation.positionalArguments.single as ServiceCheckParams;
       sweeps.add(params);
-      return [for (final name in params.names) _item(name, status: 'timeout')];
+      return [for (final name in params.names) _item(name, status: status)];
     });
     final scope = container();
     notifierOf(scope).watch(ServiceTarget.youtube);
@@ -231,12 +232,20 @@ void main() {
     expect(entry.value?.status, ServiceProbeStatus.timeout);
 
     await tester.pump(const Duration(minutes: 1));
-    expect(sweeps, hasLength(1));
+    expect(sweeps, hasLength(2));
+
+    status = 'available';
+    await tester.pump(const Duration(minutes: 2));
+    expect(sweeps, hasLength(3));
+    expect(
+      stateOf(scope).valueOf(ServiceTarget.youtube)?.status,
+      ServiceProbeStatus.available,
+    );
 
     scope.read(routeTrackerProvider.notifier).markResumed();
     await tester.pump();
     await tester.pump(probeThrottleDuration);
-    expect(sweeps, hasLength(2));
+    expect(sweeps, hasLength(3));
     scope.dispose();
   });
 
