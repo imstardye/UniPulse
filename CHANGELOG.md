@@ -2,12 +2,26 @@
 
 ## v0.9.9 (2026-11-27)
 
+**Features**
+
+- **dashboard** The dashboard's outbound mode card is titled Outbound, leaving its mode buttons more room (6fd4236)
+
 **Bug Fixes**
 
-- **probes** Service checks retry after route changes even when the exit stays the same (452472a)
-- **android** Stopping Android while Core starts no longer leaves it running (a51f459)
-- **desktop** Desktop Core can restart after a hung bind or a restart during launch (36fe104)
+- **l10n** Shorter descriptions in network, DNS and general settings (e8eb4a8)
+- **rules** Rule lists show rule types as profiles write them, such as DOMAIN-KEYWORD instead of DOMAIN_KEYWORD (d76cf1c)
+- **scaffold** Opening search puts the cursor in its field even when something else on the page has the focus (61f2d59)
+- **window** Hidden desktop windows no longer reclaim focus from other apps (afa214e)
+- **setup** Restarting the core with TUN on no longer hangs when it has to ask for authorization again (f548780)
+- **setup** Dashboard checks wait for startup to finish when you tap Start as the app opens (909394f)
+- **probes** Failed watched service checks retry with a spaced backoff while the app is visible (0b4f31c)
+- **config** The default bypass list no longer skips the proxy for public 172.2* addresses, and the default fake-ip filter names Windows' real connectivity check hosts (1364ead)
+- **core** Gemini check no longer reports Hong Kong and Macau nodes as unsupported (c45d3d7)
+- **core** macOS no longer collects defunct dscacheutil processes each time TUN is turned on or off (8db1348)
 - **core** A Core call dropped by the transport is treated as unanswered (b682b3a)
+- **core** Desktop Core can restart after a hung bind or a restart during launch (36fe104)
+- **core** Stopping Android while Core starts no longer leaves it running (a51f459)
+- **probes** Service checks retry after route changes even when the exit stays the same (452472a)
 
 ## v0.9.8 (2026-11-25)
 
