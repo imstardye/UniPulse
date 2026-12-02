@@ -433,7 +433,7 @@ void main() {
     test('default bypass covers 172.16.0.0/12 and no public 172 address', () {
       bool bypassed(String host) => defaultBypassDomain.any((pattern) {
         final escaped = RegExp.escape(pattern).replaceAll(r'\*', '.*');
-        return RegExp('^${escaped}${r'$'}').hasMatch(host);
+        return RegExp('^$escaped${r'$'}').hasMatch(host);
       });
 
       for (var octet = 0; octet < 256; octet++) {
