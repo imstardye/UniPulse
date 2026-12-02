@@ -1139,7 +1139,12 @@ void main() {
     expect(asked, [directOutbound, routedOutbound, routedOutbound]);
 
     await tester.pump(const Duration(minutes: 1));
-    expect(asked, hasLength(3));
+    expect(asked, [
+      directOutbound,
+      routedOutbound,
+      routedOutbound,
+      routedOutbound,
+    ]);
     expect(find.text('Check failed'), findsOneWidget);
   });
 
