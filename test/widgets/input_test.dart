@@ -91,6 +91,42 @@ void main() {
     expect(find.text('Page'), findsNothing);
   });
 
+  for (final size in [const Size(1200, 1000), const Size(390, 844)]) {
+    testWidgets('ListItem.open builds its page only on opening at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var built = 0;
+      await tester.pumpWidget(
+        TestApp(
+          overrides: [viewSizeProvider.overrideWithBuild((_, _) => size)],
+          child: HostScaffold(
+            body: generateSection(
+              items: [
+                ListItem.open(
+                  title: const Text('Lazy'),
+                  builder: (_) {
+                    built++;
+                    return const Text('Page');
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(built, 0);
+      await tester.tap(find.text('Lazy'));
+      await tester.pumpAndSettle();
+      expect(find.text('Page'), findsOneWidget);
+      expect(built, greaterThan(0));
+    });
+  }
+
   testWidgets('ListItem takes the grouped card inside a V3 section', (
     tester,
   ) async {
