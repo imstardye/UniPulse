@@ -22,6 +22,17 @@
 - **core** Desktop Core can restart after a hung bind or a restart during launch (36fe104)
 - **core** Stopping Android while Core starts no longer leaves it running (a51f459)
 - **probes** Service checks retry after route changes even when the exit stays the same (452472a)
+- **logs** Open logs from Tools (1284209)
+- **logs** Set the Core log level from the logs page (dbea5e4)
+- **nav** Connections follows Proxies in the desktop sidebar (ec061f4)
+- **tray** Logs explain why the desktop tray or menu bar icon cannot be shown (d466809)
+- **window** Pause visibility-driven updates on Linux and macOS while the screen is asleep or locked (52b8e6c)
+- **dashboard** Service checks show the address Claude and ChatGPT actually saw, falling back to the node exit when unavailable (4728552)
+
+**Performance**
+
+- **apps** Load installed apps without decoding and building the list on the UI thread (7e0be07)
+- **code_forge** Large files open in the editor with less work in the first frame (1bc9e71)
 
 ## v0.9.8 (2026-11-25)
 

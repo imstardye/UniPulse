@@ -89,6 +89,51 @@
               "id": "452472a",
               "scope": "probes",
               "text": "Service checks retry after route changes even when the exit stays the same"
+            },
+            {
+              "id": "1284209",
+              "scope": "logs",
+              "text": "Open logs from Tools"
+            },
+            {
+              "id": "dbea5e4",
+              "scope": "logs",
+              "text": "Set the Core log level from the logs page"
+            },
+            {
+              "id": "ec061f4",
+              "scope": "nav",
+              "text": "Connections follows Proxies in the desktop sidebar"
+            },
+            {
+              "id": "d466809",
+              "scope": "tray",
+              "text": "Logs explain why the desktop tray or menu bar icon cannot be shown"
+            },
+            {
+              "id": "52b8e6c",
+              "scope": "window",
+              "text": "Pause visibility-driven updates on Linux and macOS while the screen is asleep or locked"
+            },
+            {
+              "id": "4728552",
+              "scope": "dashboard",
+              "text": "Service checks show the address Claude and ChatGPT actually saw, falling back to the node exit when unavailable"
+            }
+          ]
+        },
+        {
+          "type": "perf",
+          "entries": [
+            {
+              "id": "7e0be07",
+              "scope": "apps",
+              "text": "Load installed apps without decoding and building the list on the UI thread"
+            },
+            {
+              "id": "1bc9e71",
+              "scope": "code_forge",
+              "text": "Large files open in the editor with less work in the first frame"
             }
           ]
         }
