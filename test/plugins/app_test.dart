@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -22,6 +23,53 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
     App().clearPackageIconCache();
+  });
+
+  for (final raw in <String?>[null, '', '[]']) {
+    test('empty installed-app responses return empty lists: $raw', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (_) async => raw);
+      expect(await App().getPackages(), isEmpty);
+      expect(await App().getChinaPackageNames(), isEmpty);
+    });
+  }
+
+  test('a large installed-app list is decoded and deduplicated', () async {
+    final packages = [
+      for (var i = 0; i < 2000; i++)
+        {
+          'packageName': 'com.example.app$i',
+          'label': 'App $i',
+          'system': i.isEven,
+          'internet': true,
+          'lastUpdateTime': i,
+        },
+    ];
+    final raw = jsonEncode([...packages, ...packages]);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (_) async => raw);
+    final result = await App().getPackages();
+    expect(result, hasLength(packages.length));
+    expect(result.first.packageName, 'com.example.app0');
+    expect(result.last.packageName, 'com.example.app1999');
+    expect(result.last.lastUpdateTime, 1999);
+    expect(result.first.system, isTrue);
+  });
+
+  test('package-name parsing keeps string conversion', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          channel,
+          (_) async => '["com.example.app",42]',
+        );
+    expect(await App().getChinaPackageNames(), ['com.example.app', '42']);
+  });
+
+  test('malformed app JSON propagates from the worker isolate', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (_) async => '{invalid');
+    await expectLater(App().getPackages(), throwsFormatException);
+    await expectLater(App().getChinaPackageNames(), throwsFormatException);
   });
 
   test('requests every package icon from Android only once', () async {
