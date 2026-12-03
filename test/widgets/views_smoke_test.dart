@@ -1,3 +1,4 @@
+import 'package:uni_pulse/common/common.dart';
 import 'package:uni_pulse/enum/enum.dart';
 import 'package:uni_pulse/features/form/form.dart';
 import 'package:uni_pulse/models/models.dart';
@@ -27,6 +28,7 @@ import 'package:uni_pulse/views/proxies/list.dart';
 import 'package:uni_pulse/views/proxies/tab.dart';
 import 'package:uni_pulse/views/theme.dart';
 import 'package:uni_pulse/views/views.dart';
+import 'package:uni_pulse/views/navigation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,6 +160,45 @@ void main() {
       expect(tester.takeException(), null);
     });
   }
+
+  testWidgets('tools counts the logs and opens them', (tester) async {
+    const window = Size(1400, 1000);
+    tester.view.physicalSize = window;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final container = ProviderContainer(
+      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    final previousNavigation = navigationPort;
+    navigationPort = navigation;
+    addTearDown(() => navigationPort = previousNavigation);
+    container.read(viewSizeProvider.notifier).update((_) => window);
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(openLogs: true));
+    final logs = container.read(logsProvider.notifier);
+    for (var i = 0; i < 3; i++) {
+      logs.add(Log(payload: 'log $i', dateTime: '2024-01-01 12:00:0$i'));
+    }
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: ToolsView()),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('3 logs'), findsOneWidget);
+    await tester.tap(find.text('Logs'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LogsView), findsOneWidget);
+    expect(tester.takeException(), null);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('custom resources list directly in advanced config', (
     tester,
