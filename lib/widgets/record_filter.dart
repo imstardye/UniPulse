@@ -166,6 +166,23 @@ class RecordFilterController<T> extends ValueNotifier<RecordFilterState> {
     return keyOf == null ? null : groupRecords(items, keyOf, reverse: reverse);
   }
 
+  List<PopupMenuItem> optionMenuItems() {
+    final options = this.options.value;
+    return [
+      for (final facet in facets)
+        for (final (index, option) in (options[facet.kind] ?? []).indexed)
+          PopupMenuItem(
+            label: facet.label(option),
+            checked: filters.contains(RecordFilter(facet.kind, option)),
+            keepsOpen: true,
+            section: index == 0
+                ? PopupMenuSection(title: facet.kind.title)
+                : null,
+            onPressed: () => toggle(RecordFilter(facet.kind, option)),
+          ),
+    ];
+  }
+
   List<PopupMenuItem> menuItems(BuildContext context, {required bool pinned}) {
     final appLocalizations = context.appLocalizations;
     final options = this.options.value;
@@ -175,19 +192,7 @@ class RecordFilterController<T> extends ValueNotifier<RecordFilterState> {
         PopupMenuItem(
           glyph: AppGlyphs.filter,
           label: appLocalizations.filter,
-          subItems: [
-            for (final facet in facets)
-              for (final (index, option) in (options[facet.kind] ?? []).indexed)
-                PopupMenuItem(
-                  label: facet.label(option),
-                  checked: filters.contains(RecordFilter(facet.kind, option)),
-                  keepsOpen: true,
-                  section: index == 0
-                      ? PopupMenuSection(title: facet.kind.title)
-                      : null,
-                  onPressed: () => toggle(RecordFilter(facet.kind, option)),
-                ),
-          ],
+          subItems: optionMenuItems(),
         ),
       if (groupers.isNotEmpty)
         PopupMenuItem(
