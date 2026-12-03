@@ -8,6 +8,7 @@ import 'package:uni_pulse/common/tray.dart';
 import 'package:uni_pulse/enum/enum.dart';
 import 'package:uni_pulse/models/models.dart';
 import 'package:uni_pulse/providers/action.dart';
+import 'package:uni_pulse/providers/app.dart';
 import 'package:uni_pulse/providers/state.dart';
 import 'package:uni_pulse/state.dart';
 import 'package:flutter/foundation.dart';
@@ -156,6 +157,22 @@ void main() {
       expect(_labels(showCall()), contains(currentAppLocalizations.exit));
     },
   );
+
+  test('tray failures are logged with the native reason', () async {
+    globalState.container = container;
+    final previousTray = trayPort;
+    trayPort = tray;
+    addTearDown(() => trayPort = previousTray);
+    final wasAttached = globalState.isAttach;
+    globalState.isAttach = true;
+    addTearDown(() => globalState.isAttach = wasAttached);
+    host.showFailure = 'no status notifier watcher';
+    await container.read(systemActionProvider.notifier).updateTray();
+    expect(
+      container.read(logsProvider).list.map((log) => log.payload),
+      contains(contains('no status notifier watcher')),
+    );
+  });
 
   test('builds the stopped menu without the running-only toggles', () async {
     await update(_trayState());

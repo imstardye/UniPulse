@@ -333,9 +333,8 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
   platform branches to work around ordering. Platform branches in `lib/common/tray.dart` are only for deliberate
   product differences (macOS speed title and group submenus); query `Tray.instance.capabilities` for ability
   differences.
-- Every native `show` returns whether the tray accepted the payload, and reports `false` instead of showing a broken
-  icon. `Tray` caches the payload signature only on `true`, so a rejected `show` is retried by the next update rather
-  than suppressed until restart. Windows and Linux accept a payload the shell refused, as at sign-in, and retry the
+- Every native `show` returns an error explaining why the tray refused the payload. `Tray` caches its signature only
+  after success, so a rejected `show` is retried by the next update rather than suppressed until restart. Windows and Linux accept a payload the shell refused, as at sign-in, and retry the
   icon natively until it lands, so `Tray` still treats it as visible and `hide` reaches native to delete an add that
   may have landed. A test replaces the native side with `Tray.instance.resetForTesting(host)`, as
   `test/helpers/fake_tray_host.dart` does.
