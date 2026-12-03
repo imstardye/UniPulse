@@ -1441,7 +1441,8 @@ a buffer you own outright (seeding, resets, tests), never on published state.
 A proxy client runs for days with nobody looking at it, so work that only feeds the UI stops when the UI cannot be
 seen. There are three levels of gating:
 
-- `appVisibleProvider` is false while the desktop window is hidden or the Android activity is in the background
+- `appVisibleProvider` is false while the desktop window is hidden, Linux or macOS screens are asleep or locked,
+  or the Android activity is in the background
   (`hidden`, `paused`, `detached`). `AppStateManager` writes it. The one-second run-time and traffic ticker in
   `SetupAction` follows it. The macOS menu bar title is the exception: it shows the traffic while the window is
   hidden. `RouteTracker` and `RoutedProbe` follow it too, as described under Route Consistency.

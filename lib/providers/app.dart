@@ -264,10 +264,24 @@ class RunningVpnOptions extends _$RunningVpnOptions
 /// background; work that only feeds the UI waits for it to come back.
 @Riverpod(keepAlive: true)
 class AppVisible extends _$AppVisible with AutoDisposeNotifierMixin {
+  var _shown = true;
+
   @override
   bool build() {
-    return true;
+    final screensSeen = ref.watch(screensSeenProvider);
+    return _shown && screensSeen;
   }
+
+  set shown(bool shown) {
+    _shown = shown;
+    value = _shown && ref.read(screensSeenProvider);
+  }
+}
+
+@Riverpod(keepAlive: true)
+class ScreensSeen extends _$ScreensSeen with AutoDisposeNotifierMixin {
+  @override
+  bool build() => true;
 }
 
 @Riverpod(keepAlive: true)

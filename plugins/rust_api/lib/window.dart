@@ -23,6 +23,8 @@ enum WindowEvent {
   leaveFullScreen,
   shouldTerminate,
   activate,
+  screensUnseen,
+  screensSeen,
 }
 
 /// [bounds] and [workArea] are in the units of [DesktopWindow.getBounds]: on
@@ -66,6 +68,10 @@ abstract mixin class WindowListener {
   void onWindowShouldTerminate() {}
 
   void onWindowActivate() {}
+
+  void onWindowScreensUnseen() {}
+
+  void onWindowScreensSeen() {}
 
   void onWindowEvent(WindowEvent event) {}
 }
@@ -121,6 +127,10 @@ abstract class DesktopWindow {
           listener.onWindowShouldTerminate();
         case WindowEvent.activate:
           listener.onWindowActivate();
+        case WindowEvent.screensUnseen:
+          listener.onWindowScreensUnseen();
+        case WindowEvent.screensSeen:
+          listener.onWindowScreensSeen();
       }
     }
   }

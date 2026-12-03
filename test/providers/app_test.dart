@@ -40,6 +40,52 @@ void main() {
     });
   });
 
+  group('AppVisible provider', () {
+    bool visible() => container.read(appVisibleProvider);
+    void setShown(bool shown) =>
+        container.read(appVisibleProvider.notifier).shown = shown;
+    void setScreensSeen(bool seen) =>
+        container.read(screensSeenProvider.notifier).value = seen;
+
+    test('a shown window on lit screens is visible', () {
+      expect(visible(), isTrue);
+      setShown(false);
+      expect(visible(), isFalse);
+      setShown(true);
+      expect(visible(), isTrue);
+    });
+
+    test('dark screens hide a window even when the engine calls it shown', () {
+      expect(visible(), isTrue);
+      setScreensSeen(false);
+      expect(visible(), isFalse);
+      setShown(true);
+      expect(visible(), isFalse);
+      setScreensSeen(true);
+      expect(visible(), isTrue);
+    });
+
+    test('a window shown after a wake still follows later screen changes', () {
+      expect(visible(), isTrue);
+      setShown(false);
+      setScreensSeen(false);
+      expect(visible(), isFalse);
+      setScreensSeen(true);
+      expect(visible(), isFalse);
+      setShown(true);
+      expect(visible(), isTrue);
+      setScreensSeen(false);
+      expect(visible(), isFalse);
+    });
+
+    test('waking the screens leaves a hidden window hidden', () {
+      setShown(false);
+      setScreensSeen(false);
+      setScreensSeen(true);
+      expect(visible(), isFalse);
+    });
+  });
+
   group('Packages provider', () {
     test('default is empty list', () {
       expect(container.read(packagesProvider), isEmpty);
