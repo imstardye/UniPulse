@@ -103,6 +103,42 @@ void main() {
     expect(check(changelog).problems, isEmpty);
   });
 
+  test('a version-local omission survives tagging and retagging', () {
+    final changelog = Changelog(
+      versions: [
+        curated(merges: [fix, refactor], omit: [hidden]),
+      ],
+    );
+    run(['tag', '--delete', 'v1.1.0']);
+    expect(check(changelog).problems, isEmpty);
+
+    run(['tag', '--annotate', 'v1.1.0', '--message', 'Release']);
+    expect(check(changelog).problems, isEmpty);
+
+    commit('fix(changelog): correct omissions\n\nChangelog: skip');
+    expect(check(changelog).problems, isEmpty);
+
+    run(['tag', '--force', '--annotate', 'v1.1.0', '--message', 'Release']);
+    expect(check(changelog).problems, isEmpty);
+  });
+
+  test('an older untagged omission does not cover a tagged version', () {
+    final changelog = Changelog(
+      versions: [
+        curated(merges: [fix, refactor]),
+        ChangelogVersion(
+          version: '1.0.1',
+          tag: 'v1.0.1',
+          date: '2026-01-02',
+          groups: const [],
+          omit: [hidden],
+        ),
+      ],
+    );
+
+    expect(check(changelog).problems.single, contains('fix:$hidden'));
+  });
+
   test('a derived entry neither listed, merged nor omitted is missing', () {
     final changelog = Changelog(
       versions: [
